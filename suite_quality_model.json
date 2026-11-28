@@ -1,0 +1,24 @@
+{
+  "model_type": "ridge_regression",
+  "feature_names": [
+    "bedroom_area_fit",
+    "balcony_area_fit",
+    "living_area_fit",
+    "circulation_efficiency",
+    "master_depth",
+    "compact_service_rooms"
+  ],
+  "training_examples": 146,
+  "training_data": "synthetic generated valid floor plans, heuristic quality labels",
+  "intercept": 61.980250716575014,
+  "weights": [
+    0.0,
+    0.0,
+    15.064926802017212,
+    14.995910673895487,
+    7.941754430261434,
+    1.637090463183454e-08
+  ],
+  "training_mae": 0.011411610388859818,
+  "not_real_plan_training": true
+}

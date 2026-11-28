@@ -1,0 +1,24 @@
+{
+  "model_type": "ridge_regression",
+  "training_data": "synthetic room sequences with reference-informed heuristic labels",
+  "feature_names": [
+    "bedroom_wall_pairs",
+    "living_entry",
+    "kitchen_entry",
+    "master_depth",
+    "bath_buffer_fraction",
+    "bedroom_wing_balance"
+  ],
+  "intercept": 45.03460606475164,
+  "weights": [
+    -21.9975328498097,
+    13.995048921372552,
+    7.996263428304555,
+    13.995048921371712,
+    11.986634974986593,
+    6.97503225815568
+  ],
+  "training_examples": 736,
+  "training_mae": 0.0047986143053554515,
+  "not_real_plan_training": true
+}
