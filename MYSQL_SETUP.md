@@ -1,3 +1,5 @@
+> V4 update: see **V4_SETUP.md** for the integrated calculation assistant, optional authenticated Ollama access and pilot hosting instructions. Older V3 AI restrictions below describe the previous release.
+
 # Native MySQL setup (macOS)
 
 Install MySQL Community Server 8.4 LTS for your Mac's CPU and macOS version: https://dev.mysql.com/downloads/mysql/ . Run `uname -m` to check (arm64 = Apple Silicon; x86_64 = Intel). Choose the native DMG/PKG. Set a strong administrator password and start the server using its MySQL preference pane / service controls. See https://dev.mysql.com/doc/refman/8.4/en/macos-installation-pkg.html . If Homebrew is already installed, an alternative is `brew install mysql@8.4` followed by `brew services start mysql@8.4`; follow its post-installation instructions to secure the root account.

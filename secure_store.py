@@ -1,6 +1,6 @@
 """Account/session/project storage. MySQL in deployment; SQLite only in tests."""
 import os, time, hashlib, secrets, json, uuid
-from sqlalchemy import (create_engine, MetaData, Table, Column, String, Text, BigInteger, ForeignKey, select, insert, update, delete, func)
+from sqlalchemy import (create_engine, MetaData, Table, Column, String, Text, BigInteger, Integer, ForeignKey, select, insert, update, delete, func)
 from sqlalchemy.dialects.mysql import LONGTEXT
 from sqlalchemy.engine import URL
 from sqlalchemy.exc import IntegrityError
@@ -10,6 +10,8 @@ metadata=MetaData()
 users=Table('users',metadata,Column('id',String(36),primary_key=True),Column('email',String(254),nullable=False,unique=True),Column('password_hash',String(255),nullable=False),Column('created_at',BigInteger,nullable=False))
 sessions=Table('sessions',metadata,Column('token_hash',String(64),primary_key=True),Column('user_id',String(36),ForeignKey('users.id',ondelete='CASCADE'),nullable=False,index=True),Column('csrf',String(64),nullable=False),Column('expires_at',BigInteger,nullable=False,index=True))
 projects=Table('projects',metadata,Column('id',String(36),primary_key=True),Column('owner_id',String(36),ForeignKey('users.id',ondelete='CASCADE'),nullable=False,index=True),Column('name',String(120),nullable=False),Column('data',Text().with_variant(LONGTEXT(),'mysql'),nullable=False),Column('customer',Text(),nullable=False),Column('updated_at',BigInteger,nullable=False))
+
+chat_exchanges=Table('chat_exchanges',metadata,Column('id',BigInteger().with_variant(Integer(),'sqlite'),primary_key=True,autoincrement=True),Column('owner_id',String(36),ForeignKey('users.id',ondelete='CASCADE'),nullable=False,index=True),Column('payload',Text().with_variant(LONGTEXT(),'mysql'),nullable=False))
 
 def digest(token): return hashlib.sha256(token.encode()).hexdigest()
 class Store:
@@ -64,3 +66,19 @@ class Store:
             pid=str(uuid.uuid4()); c.execute(insert(projects).values(id=pid,owner_id=uid,**values)); return pid
     def remove(self,uid,pid):
         with self.engine.begin() as c: return c.execute(delete(projects).where(projects.c.id==pid,projects.c.owner_id==uid)).rowcount==1
+
+    def chat_history(self,uid):
+        with self.engine.connect() as c:
+            rows=c.execute(select(chat_exchanges.c.payload).where(chat_exchanges.c.owner_id==uid).order_by(chat_exchanges.c.id.desc()).limit(50)).scalars().all()
+        return [turn for row in reversed(rows) for turn in json.loads(row)]
+    def add_chat(self,uid,message,answer):
+        payload=json.dumps([{'role':'user','content':message[:4000]},{'role':'assistant','content':answer[:4000]}],ensure_ascii=False)
+        with self.engine.begin() as c:
+            c.execute(select(users.c.id).where(users.c.id==uid).with_for_update()).first()
+            c.execute(insert(chat_exchanges).values(owner_id=uid,payload=payload))
+            old=c.execute(select(chat_exchanges.c.id).where(chat_exchanges.c.owner_id==uid).order_by(chat_exchanges.c.id.desc()).offset(50).limit(100)).scalars().all()
+            if old: c.execute(delete(chat_exchanges).where(chat_exchanges.c.owner_id==uid,chat_exchanges.c.id.in_(old)))
+    def clear_chat(self,uid):
+        with self.engine.begin() as c:
+            c.execute(select(users.c.id).where(users.c.id==uid).with_for_update()).first()
+            c.execute(delete(chat_exchanges).where(chat_exchanges.c.owner_id==uid))

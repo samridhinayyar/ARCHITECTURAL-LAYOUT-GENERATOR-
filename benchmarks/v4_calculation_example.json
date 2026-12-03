@@ -1,0 +1,869 @@
+{
+  "note": "Synthetic benchmark. Illustrative rates, no live AI. No assumed drawing north or legal limits.",
+  "evidence": {
+    "form": {
+      "property_type": "builder_floor",
+      "plot_width_mm": 13716,
+      "plot_depth_mm": 18288,
+      "floors": 4,
+      "units_per_floor": 1,
+      "bedrooms_per_unit": 3,
+      "alternatives": 5,
+      "layout_strategy": "auto",
+      "stairs": "auto",
+      "lift": "auto",
+      "garage": "auto",
+      "lawn": "auto",
+      "shaft": "auto",
+      "parking_spaces": 0,
+      "seed": 42,
+      "concept_margin_mm": 800,
+      "accessibility_priority": false,
+      "north_angle_degrees": null
+    },
+    "plot_area_m2": 250.838208,
+    "customer": {
+      "city": "Gurugram",
+      "road_width_ft": 40,
+      "facing": "North"
+    },
+    "limitations": [
+      "Concept-stage geometry only; not independent architectural validation or statutory approval.",
+      "Native RVT, full structural design, full MEP/clash detection, physical environmental simulation and live market data are not implemented.",
+      "Stilt, courtyard, arbitrary-polygon planning and dedicated pool/home office/puja options are not implemented. Do not silently assume these are provided.",
+      "Rates and regulatory limits must be supplied and verified by the user; no automatic market or legal claims."
+    ],
+    "reference_notes": [],
+    "indexed_references": [],
+    "project": {
+      "project_request": {
+        "property_type": "builder_floor",
+        "plot_width_mm": 13716,
+        "plot_depth_mm": 18288,
+        "floors": 4,
+        "units_per_floor": 1,
+        "bedrooms_per_unit": 3,
+        "alternatives": 5,
+        "layout_strategy": "auto",
+        "stairs": "auto",
+        "lift": "auto",
+        "garage": "auto",
+        "lawn": "auto",
+        "shaft": "auto",
+        "parking_spaces": 0,
+        "seed": 42,
+        "concept_margin_mm": 800,
+        "accessibility_priority": false,
+        "north_angle_degrees": null
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 1,
+        "issues": [
+          {
+            "code": "CONCEPT_ONLY",
+            "message": "Verify actual setbacks, structure, stair design, daylight, accessibility and local building rules separately.",
+            "severity": "warning"
+          }
+        ]
+      },
+      "quantities": {
+        "units": {
+          "modeled_space_area_m2": "m2",
+          "wall_centerline_m": "m",
+          "wall_gross_volume_m3": "m3",
+          "opening_void_volume_m3": "m3",
+          "wall_net_volume_m3": "m3",
+          "door_count": "count",
+          "window_count": "count",
+          "furniture_count": "count"
+        },
+        "levels": [
+          {
+            "building_id": "main",
+            "level_id": "L0",
+            "quantities": {
+              "modeled_space_area_m2": 198.5757,
+              "wall_centerline_m": 158.0988,
+              "wall_gross_volume_m3": 83.7478,
+              "opening_void_volume_m3": 7.3566,
+              "wall_net_volume_m3": 76.3912,
+              "door_count": 21,
+              "window_count": 1,
+              "furniture_count": 19
+            }
+          },
+          {
+            "building_id": "main",
+            "level_id": "L1",
+            "quantities": {
+              "modeled_space_area_m2": 198.5757,
+              "wall_centerline_m": 158.0988,
+              "wall_gross_volume_m3": 83.7478,
+              "opening_void_volume_m3": 6.777,
+              "wall_net_volume_m3": 76.9708,
+              "door_count": 20,
+              "window_count": 1,
+              "furniture_count": 19
+            }
+          },
+          {
+            "building_id": "main",
+            "level_id": "L2",
+            "quantities": {
+              "modeled_space_area_m2": 198.5757,
+              "wall_centerline_m": 158.0988,
+              "wall_gross_volume_m3": 83.7478,
+              "opening_void_volume_m3": 6.777,
+              "wall_net_volume_m3": 76.9708,
+              "door_count": 20,
+              "window_count": 1,
+              "furniture_count": 19
+            }
+          },
+          {
+            "building_id": "main",
+            "level_id": "L3",
+            "quantities": {
+              "modeled_space_area_m2": 198.5757,
+              "wall_centerline_m": 158.0988,
+              "wall_gross_volume_m3": 83.7478,
+              "opening_void_volume_m3": 6.777,
+              "wall_net_volume_m3": 76.9708,
+              "door_count": 20,
+              "window_count": 1,
+              "furniture_count": 19
+            }
+          }
+        ],
+        "totals": {
+          "modeled_space_area_m2": 794.3026,
+          "wall_centerline_m": 632.3952,
+          "wall_gross_volume_m3": 334.991,
+          "opening_void_volume_m3": 27.6876,
+          "wall_net_volume_m3": 307.3034,
+          "door_count": 81.0,
+          "window_count": 4.0,
+          "furniture_count": 76.0
+        },
+        "limitations": [
+          "Modeled space area includes all modeled room polygons, not FAR or saleable area.",
+          "Wall quantities exclude railings and subtract modeled rectangular openings; wall junction overlap is not deducted.",
+          "No slabs, foundation, reinforcement, MEP, finishes, waste, taxes or labor inferred. Concept only."
+        ]
+      },
+      "property_screen": {
+        "status": "requires_authority_review",
+        "profile_provenance": {
+          "authority": null,
+          "source_url": null,
+          "effective_date": null,
+          "road_width_mm": null
+        },
+        "checks": [],
+        "metrics": {
+          "plot_m2": 250.838208,
+          "planning_envelope_m2": 202.191808,
+          "nominal_enclosed_floor_area_m2": 697.0212,
+          "envelope_coverage_percent": 80.6064632705397,
+          "nominal_floor_area_ratio": 2.778768057536115,
+          "modeled_height_m": 12.6,
+          "modeled_open_parking": 0,
+          "levels": [
+            {
+              "level": "L0",
+              "enclosed_nominal_area_m2": 174.2553,
+              "bedrooms": 3
+            },
+            {
+              "level": "L1",
+              "enclosed_nominal_area_m2": 174.2553,
+              "bedrooms": 3
+            },
+            {
+              "level": "L2",
+              "enclosed_nominal_area_m2": 174.2553,
+              "bedrooms": 3
+            },
+            {
+              "level": "L3",
+              "enclosed_nominal_area_m2": 174.2553,
+              "bedrooms": 3
+            }
+          ],
+          "limitations": [
+            "Centerline room polygons; not statutory FAR, coverage, carpet or saleable area. Roof, parapets, slabs, exemptions and other rules not modeled."
+          ]
+        },
+        "official_sources": {
+          "Haryana municipal": "https://obpas.ulbharyana.gov.in/",
+          "HSVP": "https://obpas.hsvphry.org.in/",
+          "Delhi DDA": "https://dda.gov.in/building-laws",
+          "Rajasthan UDH": "https://www.udh.rajasthan.gov.in/content/raj/udh/udh-department/en/building-bye-laws0.html"
+        },
+        "unverified": [
+          "Applicable jurisdiction and plot zoning",
+          "Statutory FAR and exclusions",
+          "Road width applicability",
+          "Fire and access requirements",
+          "Stilt/basement parking",
+          "Structural approval"
+        ],
+        "limitations": [
+          "Supplied limits are not verified legal rules. Front is the model y=0 edge. No automatic approval."
+        ]
+      },
+      "coordination": {
+        "levels": [
+          {
+            "level": "L0",
+            "core_allowances": [
+              {
+                "name": "Stair core",
+                "kind": "stairs",
+                "bounds_mm": [
+                  800.0,
+                  2400.0,
+                  4000.0,
+                  6300.0
+                ]
+              },
+              {
+                "name": "Lift core",
+                "kind": "lift",
+                "bounds_mm": [
+                  4000.0,
+                  2400.0,
+                  6000.0,
+                  4800.0
+                ]
+              },
+              {
+                "name": "Service shaft",
+                "kind": "shaft",
+                "bounds_mm": [
+                  4000.0,
+                  4800.0,
+                  5000.0,
+                  6300.0
+                ]
+              }
+            ],
+            "wet_rooms": [
+              {
+                "name": "Bedroom 2 ensuite",
+                "bounds_mm": [
+                  3815.68,
+                  6300.0,
+                  6015.68,
+                  8300.0
+                ]
+              },
+              {
+                "name": "Master bedroom ensuite",
+                "bounds_mm": [
+                  3815.68,
+                  11894.0,
+                  6015.68,
+                  13894.0
+                ]
+              },
+              {
+                "name": "Kitchen",
+                "bounds_mm": [
+                  7265.68,
+                  6713.2,
+                  12916.0,
+                  9840.8
+                ]
+              },
+              {
+                "name": "Powder room",
+                "bounds_mm": [
+                  7265.68,
+                  9840.8,
+                  9265.68,
+                  11775.6
+                ]
+              },
+              {
+                "name": "Kitchen utility",
+                "bounds_mm": [
+                  9265.68,
+                  9840.8,
+                  12916.0,
+                  11775.6
+                ]
+              },
+              {
+                "name": "Bedroom 3 ensuite",
+                "bounds_mm": [
+                  7265.68,
+                  11775.6,
+                  9465.68,
+                  13775.6
+                ]
+              }
+            ]
+          },
+          {
+            "level": "L1",
+            "core_allowances": [
+              {
+                "name": "Stair core",
+                "kind": "stairs",
+                "bounds_mm": [
+                  800.0,
+                  2400.0,
+                  4000.0,
+                  6300.0
+                ]
+              },
+              {
+                "name": "Lift core",
+                "kind": "lift",
+                "bounds_mm": [
+                  4000.0,
+                  2400.0,
+                  6000.0,
+                  4800.0
+                ]
+              },
+              {
+                "name": "Service shaft",
+                "kind": "shaft",
+                "bounds_mm": [
+                  4000.0,
+                  4800.0,
+                  5000.0,
+                  6300.0
+                ]
+              }
+            ],
+            "wet_rooms": [
+              {
+                "name": "Bedroom 2 ensuite",
+                "bounds_mm": [
+                  3815.68,
+                  6300.0,
+                  6015.68,
+                  8300.0
+                ]
+              },
+              {
+                "name": "Master bedroom ensuite",
+                "bounds_mm": [
+                  3815.68,
+                  11894.0,
+                  6015.68,
+                  13894.0
+                ]
+              },
+              {
+                "name": "Kitchen",
+                "bounds_mm": [
+                  7265.68,
+                  6713.2,
+                  12916.0,
+                  9840.8
+                ]
+              },
+              {
+                "name": "Powder room",
+                "bounds_mm": [
+                  7265.68,
+                  9840.8,
+                  9265.68,
+                  11775.6
+                ]
+              },
+              {
+                "name": "Kitchen utility",
+                "bounds_mm": [
+                  9265.68,
+                  9840.8,
+                  12916.0,
+                  11775.6
+                ]
+              },
+              {
+                "name": "Bedroom 3 ensuite",
+                "bounds_mm": [
+                  7265.68,
+                  11775.6,
+                  9465.68,
+                  13775.6
+                ]
+              }
+            ]
+          },
+          {
+            "level": "L2",
+            "core_allowances": [
+              {
+                "name": "Stair core",
+                "kind": "stairs",
+                "bounds_mm": [
+                  800.0,
+                  2400.0,
+                  4000.0,
+                  6300.0
+                ]
+              },
+              {
+                "name": "Lift core",
+                "kind": "lift",
+                "bounds_mm": [
+                  4000.0,
+                  2400.0,
+                  6000.0,
+                  4800.0
+                ]
+              },
+              {
+                "name": "Service shaft",
+                "kind": "shaft",
+                "bounds_mm": [
+                  4000.0,
+                  4800.0,
+                  5000.0,
+                  6300.0
+                ]
+              }
+            ],
+            "wet_rooms": [
+              {
+                "name": "Bedroom 2 ensuite",
+                "bounds_mm": [
+                  3815.68,
+                  6300.0,
+                  6015.68,
+                  8300.0
+                ]
+              },
+              {
+                "name": "Master bedroom ensuite",
+                "bounds_mm": [
+                  3815.68,
+                  11894.0,
+                  6015.68,
+                  13894.0
+                ]
+              },
+              {
+                "name": "Kitchen",
+                "bounds_mm": [
+                  7265.68,
+                  6713.2,
+                  12916.0,
+                  9840.8
+                ]
+              },
+              {
+                "name": "Powder room",
+                "bounds_mm": [
+                  7265.68,
+                  9840.8,
+                  9265.68,
+                  11775.6
+                ]
+              },
+              {
+                "name": "Kitchen utility",
+                "bounds_mm": [
+                  9265.68,
+                  9840.8,
+                  12916.0,
+                  11775.6
+                ]
+              },
+              {
+                "name": "Bedroom 3 ensuite",
+                "bounds_mm": [
+                  7265.68,
+                  11775.6,
+                  9465.68,
+                  13775.6
+                ]
+              }
+            ]
+          },
+          {
+            "level": "L3",
+            "core_allowances": [
+              {
+                "name": "Stair core",
+                "kind": "stairs",
+                "bounds_mm": [
+                  800.0,
+                  2400.0,
+                  4000.0,
+                  6300.0
+                ]
+              },
+              {
+                "name": "Lift core",
+                "kind": "lift",
+                "bounds_mm": [
+                  4000.0,
+                  2400.0,
+                  6000.0,
+                  4800.0
+                ]
+              },
+              {
+                "name": "Service shaft",
+                "kind": "shaft",
+                "bounds_mm": [
+                  4000.0,
+                  4800.0,
+                  5000.0,
+                  6300.0
+                ]
+              }
+            ],
+            "wet_rooms": [
+              {
+                "name": "Bedroom 2 ensuite",
+                "bounds_mm": [
+                  3815.68,
+                  6300.0,
+                  6015.68,
+                  8300.0
+                ]
+              },
+              {
+                "name": "Master bedroom ensuite",
+                "bounds_mm": [
+                  3815.68,
+                  11894.0,
+                  6015.68,
+                  13894.0
+                ]
+              },
+              {
+                "name": "Kitchen",
+                "bounds_mm": [
+                  7265.68,
+                  6713.2,
+                  12916.0,
+                  9840.8
+                ]
+              },
+              {
+                "name": "Powder room",
+                "bounds_mm": [
+                  7265.68,
+                  9840.8,
+                  9265.68,
+                  11775.6
+                ]
+              },
+              {
+                "name": "Kitchen utility",
+                "bounds_mm": [
+                  9265.68,
+                  9840.8,
+                  12916.0,
+                  11775.6
+                ]
+              },
+              {
+                "name": "Bedroom 3 ensuite",
+                "bounds_mm": [
+                  7265.68,
+                  11775.6,
+                  9465.68,
+                  13775.6
+                ]
+              }
+            ]
+          }
+        ],
+        "wet_stack_review": [
+          {
+            "level": "L1",
+            "room": "Bedroom 2 ensuite",
+            "vertical_wet_area_overlap_fraction": 1.0
+          },
+          {
+            "level": "L1",
+            "room": "Master bedroom ensuite",
+            "vertical_wet_area_overlap_fraction": 1.0
+          },
+          {
+            "level": "L1",
+            "room": "Kitchen",
+            "vertical_wet_area_overlap_fraction": 1.0
+          },
+          {
+            "level": "L1",
+            "room": "Powder room",
+            "vertical_wet_area_overlap_fraction": 1.0
+          },
+          {
+            "level": "L1",
+            "room": "Kitchen utility",
+            "vertical_wet_area_overlap_fraction": 1.0
+          },
+          {
+            "level": "L1",
+            "room": "Bedroom 3 ensuite",
+            "vertical_wet_area_overlap_fraction": 1.0
+          },
+          {
+            "level": "L2",
+            "room": "Bedroom 2 ensuite",
+            "vertical_wet_area_overlap_fraction": 1.0
+          },
+          {
+            "level": "L2",
+            "room": "Master bedroom ensuite",
+            "vertical_wet_area_overlap_fraction": 1.0
+          },
+          {
+            "level": "L2",
+            "room": "Kitchen",
+            "vertical_wet_area_overlap_fraction": 1.0
+          },
+          {
+            "level": "L2",
+            "room": "Powder room",
+            "vertical_wet_area_overlap_fraction": 1.0
+          },
+          {
+            "level": "L2",
+            "room": "Kitchen utility",
+            "vertical_wet_area_overlap_fraction": 1.0
+          },
+          {
+            "level": "L2",
+            "room": "Bedroom 3 ensuite",
+            "vertical_wet_area_overlap_fraction": 1.0
+          },
+          {
+            "level": "L3",
+            "room": "Bedroom 2 ensuite",
+            "vertical_wet_area_overlap_fraction": 1.0
+          },
+          {
+            "level": "L3",
+            "room": "Master bedroom ensuite",
+            "vertical_wet_area_overlap_fraction": 1.0
+          },
+          {
+            "level": "L3",
+            "room": "Kitchen",
+            "vertical_wet_area_overlap_fraction": 1.0
+          },
+          {
+            "level": "L3",
+            "room": "Powder room",
+            "vertical_wet_area_overlap_fraction": 1.0
+          },
+          {
+            "level": "L3",
+            "room": "Kitchen utility",
+            "vertical_wet_area_overlap_fraction": 1.0
+          },
+          {
+            "level": "L3",
+            "room": "Bedroom 3 ensuite",
+            "vertical_wet_area_overlap_fraction": 1.0
+          }
+        ],
+        "limitations": [
+          "Spatial core and wet-zone coordination only. No beams, columns, load analysis, pipe sizing/routing, wiring, HVAC, fire design or MEP clash certification."
+        ]
+      },
+      "environment": {
+        "rooms": [
+          {
+            "level": "L0",
+            "room": "Bedroom 2",
+            "nominal_glazed_opening_m2": 3.36,
+            "room_area_m2": 13.3542,
+            "opening_to_floor_ratio": 0.2516
+          },
+          {
+            "level": "L0",
+            "room": "Master bedroom",
+            "nominal_glazed_opening_m2": 3.36,
+            "room_area_m2": 13.3542,
+            "opening_to_floor_ratio": 0.2516
+          },
+          {
+            "level": "L0",
+            "room": "Living & dining",
+            "nominal_glazed_opening_m2": 3.36,
+            "room_area_m2": 17.9012,
+            "opening_to_floor_ratio": 0.1877
+          },
+          {
+            "level": "L0",
+            "room": "Kitchen",
+            "nominal_glazed_opening_m2": 1.8,
+            "room_area_m2": 17.6719,
+            "opening_to_floor_ratio": 0.1019
+          },
+          {
+            "level": "L0",
+            "room": "Bedroom 3",
+            "nominal_glazed_opening_m2": 3.36,
+            "room_area_m2": 15.4076,
+            "opening_to_floor_ratio": 0.2181
+          },
+          {
+            "level": "L1",
+            "room": "Bedroom 2",
+            "nominal_glazed_opening_m2": 3.36,
+            "room_area_m2": 13.3542,
+            "opening_to_floor_ratio": 0.2516
+          },
+          {
+            "level": "L1",
+            "room": "Master bedroom",
+            "nominal_glazed_opening_m2": 3.36,
+            "room_area_m2": 13.3542,
+            "opening_to_floor_ratio": 0.2516
+          },
+          {
+            "level": "L1",
+            "room": "Living & dining",
+            "nominal_glazed_opening_m2": 3.36,
+            "room_area_m2": 17.9012,
+            "opening_to_floor_ratio": 0.1877
+          },
+          {
+            "level": "L1",
+            "room": "Kitchen",
+            "nominal_glazed_opening_m2": 1.8,
+            "room_area_m2": 17.6719,
+            "opening_to_floor_ratio": 0.1019
+          },
+          {
+            "level": "L1",
+            "room": "Bedroom 3",
+            "nominal_glazed_opening_m2": 3.36,
+            "room_area_m2": 15.4076,
+            "opening_to_floor_ratio": 0.2181
+          },
+          {
+            "level": "L2",
+            "room": "Bedroom 2",
+            "nominal_glazed_opening_m2": 3.36,
+            "room_area_m2": 13.3542,
+            "opening_to_floor_ratio": 0.2516
+          },
+          {
+            "level": "L2",
+            "room": "Master bedroom",
+            "nominal_glazed_opening_m2": 3.36,
+            "room_area_m2": 13.3542,
+            "opening_to_floor_ratio": 0.2516
+          },
+          {
+            "level": "L2",
+            "room": "Living & dining",
+            "nominal_glazed_opening_m2": 3.36,
+            "room_area_m2": 17.9012,
+            "opening_to_floor_ratio": 0.1877
+          },
+          {
+            "level": "L2",
+            "room": "Kitchen",
+            "nominal_glazed_opening_m2": 1.8,
+            "room_area_m2": 17.6719,
+            "opening_to_floor_ratio": 0.1019
+          },
+          {
+            "level": "L2",
+            "room": "Bedroom 3",
+            "nominal_glazed_opening_m2": 3.36,
+            "room_area_m2": 15.4076,
+            "opening_to_floor_ratio": 0.2181
+          },
+          {
+            "level": "L3",
+            "room": "Bedroom 2",
+            "nominal_glazed_opening_m2": 3.36,
+            "room_area_m2": 13.3542,
+            "opening_to_floor_ratio": 0.2516
+          },
+          {
+            "level": "L3",
+            "room": "Master bedroom",
+            "nominal_glazed_opening_m2": 3.36,
+            "room_area_m2": 13.3542,
+            "opening_to_floor_ratio": 0.2516
+          },
+          {
+            "level": "L3",
+            "room": "Living & dining",
+            "nominal_glazed_opening_m2": 3.36,
+            "room_area_m2": 17.9012,
+            "opening_to_floor_ratio": 0.1877
+          },
+          {
+            "level": "L3",
+            "room": "Kitchen",
+            "nominal_glazed_opening_m2": 1.8,
+            "room_area_m2": 17.6719,
+            "opening_to_floor_ratio": 0.1019
+          },
+          {
+            "level": "L3",
+            "room": "Bedroom 3",
+            "nominal_glazed_opening_m2": 3.36,
+            "room_area_m2": 15.4076,
+            "opening_to_floor_ratio": 0.2181
+          }
+        ],
+        "limitations": [
+          "Opening-area proxy only. No sunlight, daylight factor, ventilation rate, solar shading, weather, energy or compliance simulation."
+        ]
+      },
+      "vastu": {
+        "status": "north_angle_required",
+        "score": null
+      },
+      "construction_estimate": {
+        "currency": "INR",
+        "items": [
+          {
+            "item": "door_count",
+            "unit": "count",
+            "quantity": 81.0,
+            "rate_inr": 15000.0,
+            "amount_inr": 1215000.0
+          },
+          {
+            "item": "wall_net_volume_m3",
+            "unit": "m3",
+            "quantity": 307.3034,
+            "rate_inr": 4500.0,
+            "amount_inr": 1382865.3
+          },
+          {
+            "item": "window_count",
+            "unit": "count",
+            "quantity": 4.0,
+            "rate_inr": 12000.0,
+            "amount_inr": 48000.0
+          }
+        ],
+        "subtotal_inr": 2645865.3,
+        "limitations": [
+          "Modeled space area includes all modeled room polygons, not FAR or saleable area.",
+          "Wall quantities exclude railings and subtract modeled rectangular openings; wall junction overlap is not deducted.",
+          "No slabs, foundation, reinforcement, MEP, finishes, waste, taxes or labor inferred. Concept only.",
+          "User-supplied rates only. Partial estimate; avoid overlapping rate scopes."
+        ]
+      },
+      "financial_scenario": {
+        "status": "financial_inputs_required"
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+[
+ {"title":"FAR and regulatory screening limitations","source":"REAL_WORLD_SETUP.md (internal software documentation)","effective_date":"2026-12-02","text":"The application calculates a nominal floor area ratio and planning envelope coverage proxy. Statutory rules, exclusions, setbacks and authority approvals must be verified externally. Supplied limits are not verified legal rules."},
+ {"title":"Quantity estimation scope","source":"PYTHON_BIM_SETUP.md (internal software documentation)","effective_date":"2026-12-02","text":"Wall centreline volume subtracts rectangular openings but does not deduct wall junctions. Slabs, foundations, steel, MEP and finishes are excluded. Use explicit current supplier rates and independent BOQ review."},
+ {"title":"Vastu preference audit","source":"vastu_audit.py (internal software documentation)","effective_date":"2026-12-02","text":"North angle is measured clockwise from drawing top. The eight-sector profile is traditional preference screening and does not certify legal compliance, structural safety or outcomes."}
+]

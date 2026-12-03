@@ -1,3 +1,5 @@
+> V4 update: see **V4_SETUP.md** for the integrated calculation assistant, optional authenticated Ollama access and pilot hosting instructions. Older V3 AI restrictions below describe the previous release.
+
 # Security and native MySQL setup
 
 Install and start native MySQL Community Server using [MYSQL_SETUP.md](MYSQL_SETUP.md). The runtime requires MySQL. The launcher uses a restricted database account, not the administrator account. Keep `.env` private (mode 0600).

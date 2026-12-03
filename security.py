@@ -65,6 +65,8 @@ def install(app,store=None,origin=None,*,local_demo=False):
         origins.update({f'http://127.0.0.1{port}',f'http://localhost{port}'})
     limiter=Limiter(); work_slots=threading.BoundedSemaphore(2); auth_slots=threading.BoundedSemaphore(2)
     app.state.store=store
+    app.state.local_ai_allowed=local_demo
+    app.state.account_ai_allowed=(not local_demo and os.getenv("ARCH_AI_ACCOUNT_ACCESS", "0") == "1")
     if store is None:
         @app.on_event('startup')
         def startup():
@@ -121,9 +123,13 @@ def install(app,store=None,origin=None,*,local_demo=False):
                 if not session and response is None: response=RedirectResponse('/login',303) if path=='/' else respond(401,'Session required')
                 elif session and response is None:
                     request.state.session=session
-                    if mut and not secrets.compare_digest(request.headers.get('x-csrf-token',''),session['csrf']): response=respond(403,'CSRF token rejected')
+                    supplied=request.headers.get('x-csrf-token','')
+                    expected=session.get('csrf')
+                    if mut and not (isinstance(expected,str) and expected and expected.isascii() and supplied and supplied.isascii() and secrets.compare_digest(supplied,expected)):
+                        response=respond(403,'CSRF token rejected')
                     elif not limiter.allow(('api',session['user_id']),300,60): response=respond(429,'Request limit reached')
-                    elif path in ('/api/v4/alternatives','/api/v4/studio/vastu-audit','/api/v4/mesh','/api/v4/export/glb','/api/v4/export/dxf','/api/projects') or (mut and path.startswith('/api/projects/')):
+                    elif path in ('/api/v4/assistant/chat','/api/v4/assistant/analyze') and not limiter.allow(('assistant',session['user_id']),6,60): response=respond(429,'AI request limit reached')
+                    elif path in ('/api/v4/assistant/chat','/api/v4/assistant/analyze','/api/v4/alternatives','/api/v4/studio/vastu-audit','/api/v4/mesh','/api/v4/export/glb','/api/v4/export/dxf','/api/v4/export/ifc','/api/v4/bim/quantities','/api/v4/export/quantities','/api/v4/bim/estimate','/api/v4/real-world/review','/api/v4/export/section','/api/v4/export/elevation','/api/projects') or (mut and path.startswith('/api/projects/')):
                         if not work_slots.acquire(blocking=False): response=respond(429,'Server busy; retry shortly')
                         else: slot=True
             if response is None: response=await call_next(request)

@@ -36,6 +36,15 @@ class GuestTests(unittest.TestCase):
         self.assertEqual(self.b.put('/api/projects/'+pid,json=data,headers=j).status_code,404)
         self.assertEqual(self.b.request('DELETE','/api/projects/'+pid,json={},headers=j).status_code,404)
         self.assertEqual(self.a.get('/api/projects/'+pid).status_code,200)
+    def test_missing_csrf_in_session_fails_closed(self):
+        from unittest.mock import patch
+        headers=self.start(self.a)
+        session=dict(self.store.session(self.a.cookies.get(COOKIE)))
+        session['csrf']=None
+        with patch.object(self.store,'session',return_value=session):
+            self.assertEqual(self.a.post('/api/v4/alternatives',json={},headers=headers).status_code,403)
+        self.assertEqual(self.a.post('/api/v4/alternatives',json={},headers=headers).status_code,200)
+
     def test_security_boundary(self):
         self.assertEqual(self.a.get('/api/projects').status_code,401); h=self.start(self.a)
         self.assertEqual(self.a.post('/api/v4/alternatives',json={},headers={'Origin':ORIGIN}).status_code,403)

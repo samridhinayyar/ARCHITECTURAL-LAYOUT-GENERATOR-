@@ -122,6 +122,10 @@ def interpret(data:dict=Body(...)):
     for k,words in [('stairs','stairs|staircase'),('lift','lift|elevator'),('garage','garage'),('lawn','lawn|garden'),('shaft','shaft')]:
         if re.search(r'\b(?:no|without)\s+(?:'+words+r')\b',t): r[k]='forbidden'
         elif re.search(r'\b(?:'+words+r')\b',t): r[k]='required'
+    from brief_constraints import explicit_constraints
+    extra,_,extra_warnings,stilt=explicit_constraints(brief)
+    r.update(extra); warnings.extend(extra_warnings)
+    if stilt: r.pop('parking_spaces',None)
     if 'accessible' in t or 'wheelchair' in t: r['accessibility_priority']=True
     try: req=PropertyRequest.model_validate(r)
     except ValidationError as exc: raise HTTPException(422,'Interpreted brief does not fit supported parameter limits. Use the manual controls: '+str(exc))
@@ -162,3 +166,130 @@ def mesh(data:dict=Body(...)):
     p,_=checked(data); l=select_level(p,data.get('level_id')); m=model_mesh(p,l['id']); faces=m.faces; vertices=m.vertices[faces].reshape(-1,3); normals=np.repeat(m.face_normals,3,axis=0); colors=np.repeat(m.visual.face_colors[:,:3]/255.,3,axis=0)
     return {'vertices':vertices.round(5).ravel().tolist(),'normals':normals.round(5).ravel().tolist(),'colors':colors.round(4).ravel().tolist(),'bounds':m.bounds.tolist(),'rooms':[{'id':s['id'],'name':s['name'],'x':poly(s).centroid.x/1000,'y':poly(s).centroid.y/1000} for s in l['spaces'] if s['kind'] not in ('shaft','lift','stairs')]}
 
+
+# Free, local Python BIM APIs. Keep the original geometry engine unchanged.
+@app.post('/api/v4/export/ifc')
+def export_ifc_model(data:dict=Body(...)):
+    project,_=checked(data)
+    try:
+        from bim_engine.ifc_generator import export_ifc
+        content=export_ifc(project)
+    except ImportError as exc:
+        raise HTTPException(503,'Install optional BIM dependency: python -m pip install -r requirements-bim.txt') from exc
+    except (ValueError,TypeError,KeyError,RuntimeError) as exc:
+        raise HTTPException(422,'IFC export failed; review geometry and dependency version') from exc
+    return Response(content,media_type='application/octet-stream',headers={'Content-Disposition':'attachment; filename=layout.ifc'})
+
+@app.post('/api/v4/bim/quantities')
+def bim_quantities(data:dict=Body(...)):
+    from bim_engine.quantities import takeoff
+    project,_=checked(data)
+    return takeoff(project)
+
+@app.post('/api/v4/export/quantities')
+def export_quantities(data:dict=Body(...)):
+    from bim_engine.quantities import quantities_csv
+    project,_=checked(data)
+    return Response(quantities_csv(project),media_type='text/csv',headers={'Content-Disposition':'attachment; filename=quantities.csv'})
+
+@app.post('/api/v4/bim/estimate')
+def bim_estimate(data:dict=Body(...)):
+    from bim_engine.quantities import estimate
+    project,_=checked(data)
+    try: return estimate(project,data.get('rates'))
+    except ValueError as exc: raise HTTPException(422,str(exc)) from exc
+
+# Local concept-stage property analysis. All project data passes the existing audit.
+@app.post('/api/v4/real-world/review')
+def real_world_review(data:dict=Body(...)):
+    from real_world.analysis import regulations, coordination, daylight_proxy, feasibility
+    p,_=checked(data)
+    try:
+        result={'regulatory_screen':regulations(p,data.get('profile')),'coordination':coordination(p),'environment':daylight_proxy(p)}
+        if 'finance' in data: result['financial_scenario']=feasibility(p,data['finance'])
+        return result
+    except (TypeError,ValueError,AttributeError,KeyError) as exc:
+        raise HTTPException(422,'Invalid property review inputs') from exc
+
+@app.post('/api/v4/export/section')
+def export_section(data:dict=Body(...)):
+    from real_world.drawings import section_svg
+    p,_=checked(data)
+    try:
+        content=section_svg(p,data.get('axis','x'),data.get('cut_mm'))
+        return Response(content,media_type='image/svg+xml',headers={'Content-Disposition':'attachment; filename="section.svg"'})
+    except (TypeError,ValueError) as exc:
+        raise HTTPException(422,'Invalid section parameters') from exc
+
+@app.post('/api/v4/export/elevation')
+def export_elevation(data:dict=Body(...)):
+    from real_world.drawings import elevation_svg
+    p,_=checked(data)
+    try:
+        content=elevation_svg(p,data.get('side','front'))
+        return Response(content,media_type='image/svg+xml',headers={'Content-Disposition':'attachment; filename="elevation.svg"'})
+    except (TypeError,ValueError) as exc:
+        raise HTTPException(422,'Invalid elevation parameters') from exc
+
+
+# Optional LLM assistant, deliberately separate from the geometry engine.
+from ai_assistant import AssistantRequest, AssistantError, provider_info, respond
+
+def ai_allowed(request):
+    return bool(getattr(request.state,'session',None)) and (
+        getattr(request.app.state,'local_ai_allowed',False) or
+        (getattr(request.app.state,'account_ai_allowed',False) and provider_info()['provider']=='ollama'))
+
+@app.get('/api/v4/assistant/status')
+def assistant_status(request: Request):
+    if not ai_allowed(request):
+        return {'provider':'disabled','configured':False,'model':None}
+    return {**provider_info(),'history_storage':'browser' if request.app.state.local_ai_allowed else 'account'}
+
+@app.get('/api/v4/assistant/history')
+def assistant_history(request: Request):
+    if not getattr(request.state,'session',None): raise HTTPException(401,'Session required')
+    if getattr(request.app.state,'local_ai_allowed',False): return {'history':[],'storage':'browser'}
+    return {'history':request.app.state.store.chat_history(request.state.session['user_id']),'storage':'account'}
+
+@app.post('/api/v4/assistant/history/clear')
+def assistant_history_clear(request: Request):
+    if not getattr(request.state,'session',None): raise HTTPException(401,'Session required')
+    if not getattr(request.app.state,'local_ai_allowed',False): request.app.state.store.clear_chat(request.state.session['user_id'])
+    return {'cleared':True}
+
+@app.post('/api/v4/assistant/chat')
+def assistant_chat(data: AssistantRequest, request: Request):
+    if not ai_allowed(request):
+        raise HTTPException(403,'AI is disabled for this account or provider.')
+    try:
+        result=respond(data)
+        if not request.app.state.local_ai_allowed:
+            request.app.state.store.add_chat(request.state.session['user_id'],data.message,result['answer']+'\nUnresolved: '+'; '.join(result['unresolved']))
+        return result
+    except AssistantError as exc:
+        raise HTTPException(422,str(exc)) from None
+
+
+from ai_calculations import CalculationRequest, calculate, explain
+
+@app.post('/api/v4/assistant/analyze')
+def assistant_analyze(data: CalculationRequest, request: Request):
+    if not getattr(request.state,'session',None):
+        raise HTTPException(401,'Session required')
+    # A saved project must be retrieved using the authenticated owner ID.
+    from security import Customer
+    project=data.project
+    customer=data.customer
+    if data.project_id is not None:
+        row=request.app.state.store.get(request.state.session['user_id'],str(data.project_id))
+        if row is None: raise HTTPException(404,'Project not found')
+        project=row['project']; customer=row['customer']
+    try:
+        customer=Customer.model_validate(customer).model_dump()
+        evidence=calculate(data,project,customer)
+    except (ValueError,TypeError,AttributeError,KeyError) as exc:
+        raise HTTPException(422,'Invalid calculation input or project; check geometry, rates and assumptions.') from None
+    # Deterministic review remains available if local inference is disabled/offline.
+    explanation=explain(data,evidence) if ai_allowed(request) else {'status':'disabled','answer':'AI disabled; Python results are available.','unresolved':[]}
+    return {'evidence':evidence,'explanation':explanation,'source':'Python calculations; AI text is advisory only.'}

@@ -1,0 +1,55 @@
+test_compact_foyer (test_compact.CompactTests.test_compact_foyer) ... ok
+test_dressing_band_is_compact (test_compact.CompactTests.test_dressing_band_is_compact) ... ok
+test_only_one_upper_family_lounge (test_compact.CompactTests.test_only_one_upper_family_lounge) ... ok
+test_passage_ends_at_room_access (test_compact.CompactTests.test_passage_ends_at_room_access) ... ok
+test_direct_workspace_and_generate (test_guest.GuestTests.test_direct_workspace_and_generate) ... ok
+test_guest_isolation (test_guest.GuestTests.test_guest_isolation) ... ok
+test_security_boundary (test_guest.GuestTests.test_security_boundary) ... ok
+test_api_triplex (test_luxury_suites.SuiteTests.test_api_triplex) ... ok
+test_blocked_balcony_route_rejected (test_luxury_suites.SuiteTests.test_blocked_balcony_route_rejected) ... ok
+test_categories (test_luxury_suites.SuiteTests.test_categories) ... ok
+test_missing_ensuite_door_rejected (test_luxury_suites.SuiteTests.test_missing_ensuite_door_rejected) ... ok
+test_multiunit (test_luxury_suites.SuiteTests.test_multiunit) ... ok
+test_no_fake_balcony_glazing (test_luxury_suites.SuiteTests.test_no_fake_balcony_glazing) ... ok
+test_suites_every_alternative (test_luxury_suites.SuiteTests.test_suites_every_alternative) ... ok
+test_too_small_refused (test_luxury_suites.SuiteTests.test_too_small_refused) ... ok
+test_wrong_stair_alignment_rejected (test_luxury_suites.SuiteTests.test_wrong_stair_alignment_rejected) ... ok
+test_all_bedroom_counts (test_preferences.Preferences.test_all_bedroom_counts) ... ok
+test_multiunit (test_preferences.Preferences.test_multiunit) ... ok
+test_retraining (test_preferences.Preferences.test_retraining) ... ok
+test_ifc_roundtrip (test_python_bim.BIMTests.test_ifc_roundtrip) ... skipped 'Optional IFC package unavailable'
+test_quantities (test_python_bim.BIMTests.test_quantities) ... ok
+test_secured_api (test_python_bim.BIMTests.test_secured_api) ... ok
+test_elevations (test_real_world.RealWorldTests.test_elevations) ... ok
+test_gurugram_core (test_real_world.RealWorldTests.test_gurugram_core) ... ok
+test_no_silent_drop_parking (test_real_world.RealWorldTests.test_no_silent_drop_parking) ... ok
+test_reports (test_real_world.RealWorldTests.test_reports) ... ok
+test_screen_no_false_approval (test_real_world.RealWorldTests.test_screen_no_false_approval) ... ok
+test_section (test_real_world.RealWorldTests.test_section) ... ok
+test_api_categories_and_render (test_residential.ResidentialTests.test_api_categories_and_render) ... ok
+test_independent_floor_and_full_floor (test_residential.ResidentialTests.test_independent_floor_and_full_floor) ... ok
+test_missing_lift_stack_rejected (test_residential.ResidentialTests.test_missing_lift_stack_rejected) ... ok
+test_one_to_four_units_and_stacked_floors (test_residential.ResidentialTests.test_one_to_four_units_and_stacked_floors) ... ok
+test_privacy_rejects_missing_entry (test_residential.ResidentialTests.test_privacy_rejects_missing_entry) ... ok
+test_upper_floors_no_outside_door (test_residential.ResidentialTests.test_upper_floors_no_outside_door) ... ok
+test_wrong_suite_owner_rejected (test_residential.ResidentialTests.test_wrong_suite_owner_rejected) ... ok
+test_auth_and_csrf (test_security.Security.test_auth_and_csrf) ... ok
+test_hashes_and_headers (test_security.Security.test_hashes_and_headers) ... ok
+test_invalid_and_overpost (test_security.Security.test_invalid_and_overpost) ... ok
+test_login_failure_and_rate_limit (test_security.Security.test_login_failure_and_rate_limit) ... ok
+test_owner_isolation (test_security.Security.test_owner_isolation) ... ok
+test_brief (test_smoke.Smoke.test_brief) ... ok
+test_exports (test_smoke.Smoke.test_exports) ... ok
+test_home (test_smoke.Smoke.test_home) ... ok
+test_programmes (test_smoke.Smoke.test_programmes) ... ok
+test_validation (test_smoke.Smoke.test_validation) ... ok
+test_apartment_scope (test_vastu.VastuTests.test_apartment_scope) ... ok
+test_compass (test_vastu.VastuTests.test_compass) ... ok
+test_invalid_orientation (test_vastu.VastuTests.test_invalid_orientation) ... ok
+test_orientation_and_score (test_vastu.VastuTests.test_orientation_and_score) ... ok
+test_protected_endpoint (test_vastu.VastuTests.test_protected_endpoint) ... ok
+
+----------------------------------------------------------------------
+Ran 50 tests in 24.374s
+
+OK (skipped=1)

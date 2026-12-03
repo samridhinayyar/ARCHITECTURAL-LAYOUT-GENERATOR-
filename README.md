@@ -1,3 +1,5 @@
+> V4 update: see **V4_SETUP.md** for the integrated calculation assistant, optional authenticated Ollama access and pilot hosting instructions. Older V3 AI restrictions below describe the previous release.
+
 # Secure Residential Layout Studio — minor project
 
 This release adds authenticated private project storage in MySQL and basic customer/site metadata while preserving the existing geometry engine, suite planning, model weights, SVG format and 3D viewer. It does **not** implement the proposed compact-plot/tower redesign, live regulation engine or professional accuracy certification. See [MYSQL_SETUP.md](MYSQL_SETUP.md) for native database setup and [SECURITY.md](SECURITY.md) for threat model and test scope.
@@ -62,4 +64,3 @@ Generate a plan, then choose **Vastu audit** in the right-hand Design inspector.
 The audit checks selected traditional directional preferences for kitchens, bedrooms, living/dining, bathrooms, stairs, modeled entrance positions, modeled puja rooms and selected functions in the central zone. Apartments use residence-specific bounding boxes and a common-area check. The simplified eight-sector profile scores preferred=1, alternative=0.5, review=0 with equal weighting; it is not a universal Vastu standard or certification. No orientation is assumed; missing elements are not fabricated. It neither automatically rearranges geometry nor evaluates unmodeled water tanks, door-facing padas, furniture-facing or planetary/religious outcomes. Actual survey north, structural design and regulations must be verified separately.
 
 This release's Vastu module was added after the academic PDFs in documentation/ were created; those PDFs describe the earlier implementation and are not updated by this code release.
-# ARCHITECTURAL-LAYOUT-GENERATOR-

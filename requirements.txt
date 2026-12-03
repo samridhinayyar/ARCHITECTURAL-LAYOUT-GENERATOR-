@@ -9,3 +9,5 @@ SQLAlchemy>=2.0,<3
 PyMySQL[rsa]>=1.1,<2
 argon2-cffi>=23.1,<26
 python-dotenv>=1.0,<2
+
+scipy<2

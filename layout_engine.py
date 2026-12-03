@@ -17,8 +17,9 @@ class PropertyRequest(BaseModel):
     units_per_floor:int=Field(1,ge=1,le=4)
     bedrooms_per_unit:int=Field(3,ge=1,le=4)
     alternatives:int=Field(3,ge=1,le=5)
-    layout_strategy:Literal['auto','linear','opposed','wing','irregular']='auto'
+    layout_strategy:Literal['auto','linear','opposed','wing','irregular','corner_core']='auto'
     stairs:Feature='auto'; lift:Feature='auto'; garage:Feature='auto'; lawn:Feature='auto'; shaft:Feature='auto'
+    home_office:Feature='auto'; puja_room:Feature='auto'; family_lounge:Feature='auto'; servant_suite:Feature='auto'; private_terrace:Feature='auto'; swimming_pool:Feature='auto'
     parking_spaces:int=Field(0,ge=0,le=12)
     seed:int=Field(42,ge=0,le=1000000)
     concept_margin_mm:int=Field(800,ge=0,le=5000)
@@ -69,7 +70,7 @@ def floor_program(r,f,variant,u):
         return wings
     if f==0: wings=[[('Living & dining','living')],[('Kitchen','kitchen'),('Powder room','powder')]]
     elif f==1: wings=[[('Family lounge','living')],[]]
-    else: wings=[[('Sky lounge','living')],[('Private terrace','terrace'),('Powder room','powder')]]
+    else: wings=[[('Sky lounge','living')],[*([('Private terrace','terrace')] if r.private_terrace!='forbidden' else []),('Powder room','powder')]]
     for i,b in enumerate(reversed(beds)):
         # One family lounge only; balance the private wing with it.
         target=(i+1)%2 if f==1 else i%2
@@ -77,8 +78,25 @@ def floor_program(r,f,variant,u):
     if variant%2: wings.reverse()
     return wings
 
-MIN_DEPTH={'living':4000,'bedroom':5800,'kitchen':3000,'powder':1900,'terrace':3500}
-PREFERRED_DEPTH={'living':5200,'bedroom':6100,'kitchen':3400,'powder':1900,'terrace':4500}
+MIN_DEPTH={'living':4000,'bedroom':5800,'kitchen':3000,'powder':1900,'terrace':3500,'office':2800,'puja':1800,'family_lounge':3400,'servant_suite':3600,'terrace_reserve':3500}
+PREFERRED_DEPTH={'living':5200,'bedroom':6100,'kitchen':3400,'powder':1900,'terrace':4500,'office':3200,'puja':2100,'family_lounge':4200,'servant_suite':4000,'terrace_reserve':4500}
+AMENITIES={'home_office':('Home office','office'),'puja_room':('Puja room','puja'),'family_lounge':('Separate family lounge','family_lounge'),'servant_suite':('Servant room','servant_suite'),'private_terrace':('Private terrace','terrace')}
+
+def add_amenities(r,f,wings,corner=False):
+    # Shared floors repeat the same reserved depth for vertical service alignment.
+    # A private open terrace is only drawn at the top; lower levels model a flex-room footprint beneath it.
+    wings=[list(w) for w in wings]
+    for key,(name,kind) in AMENITIES.items():
+        if getattr(r,key)!='required': continue
+        if multi_home(r) and key!='private_terrace' and f!=0: continue
+        if key=='private_terrace':
+            if multi_home(r) and f!=r.floors-1: continue
+            if any(k=='terrace' for w in wings for _,k in w): continue
+            if f!=r.floors-1: kind='terrace_reserve'
+        def burden(i): return sum(5550 if corner and k=='bedroom' else MIN_DEPTH[k] for _,k in wings[i])+(3900 if corner and i==0 else 0)
+        j=min(range(2),key=burden); wings[j].append((name,kind))
+    return wings
+
 
 def compact_depths(items, available, variant):
     # Allocate modest, bounded room lengths; no filler rooms just to occupy the plot.
@@ -96,18 +114,18 @@ def poly(s): return Polygon([(p['x'],p['y']) for p in s['polygon']], [[(p['x'],p
 def ft(mm):
     i=round(mm/25.4); return f"{i//12}′ {i%12}″"
 
-def generate(r,variant):
+def generate(r,variant,compact_corner=False):
     rng=random.Random(r.seed+variant*997); W,D=r.plot_width_mm,r.plot_depth_mm
     shared=r.property_type in SHARED
     m=max(r.concept_margin_mm,500); stairs=r.floors>1 or r.stairs=='required'; lift=r.lift=='required' or (r.lift=='auto' and (r.floors>=4 or shared and r.floors>1)); shaft=r.shaft=='required' or (shared and r.shaft=='auto'); garage=r.garage=='required'; lawn=r.lawn=='required'
-    park=r.parking_spaces; garage_w=3200 if garage else 0; lawn_w=2200 if lawn else 0
-    if park*2600+garage_w+lawn_w>W-2*m: raise PlanningError('Requested parking, garage and lawn cannot fit in one frontage row')
-    front=6000 if park or garage or lawn else m
+    park=r.parking_spaces; garage_w=3200 if garage else 0; lawn_w=2200 if lawn else 0; pool=r.swimming_pool=='required'; pool_w=5000 if pool else 0
+    if park*2600+garage_w+lawn_w+pool_w>W-2*m: raise PlanningError('Requested parking, garage, lawn and pool allowance cannot fit in one frontage row')
+    front=6000 if park or garage or lawn or pool else m
     x0,y0=m,front; bw,bd=W-2*m,D-front-m
-    if r.units_per_floor==1 or shared:
+    if not compact_corner and (r.units_per_floor==1 or shared):
         core_allow=(3200 if stairs else 0)+(2000 if lift else 0)+(1000 if shaft else 0)
         bw=min(bw,((13800 if r.property_type=='full_floor' else 11800)+variant%5*150)*r.units_per_floor+3000*(r.units_per_floor-1)+core_allow+(2400 if core_allow else 0))
-        program_depth=max(sum(PREFERRED_DEPTH[k]+(variant%5)*50*(k!='powder') for _,k in wing) for f in range(r.floors) for u in range(r.units_per_floor) for wing in floor_program(r,f,variant,u))
+        program_depth=max(sum(PREFERRED_DEPTH[k]+(variant%5)*50*(k!='powder') for _,k in wing) for f in range(r.floors) for u in range(r.units_per_floor) for wing in add_amenities(r,f,floor_program(r,f,variant,u)))
         if r.property_type!='mixed_use': bd=min(bd,program_depth+(2000 if r.accessibility_priority else 1600))
     if min(bw,bd)<6000: raise PlanningError('Insufficient buildable footprint after site allowances')
     site=[]
@@ -116,11 +134,16 @@ def generate(r,variant):
     for i in range(park): area(f'parking{i+1}',f'Parking {i+1}','parking',m+i*2600,0,2600,5200)
     if garage: area('garage','Garage allowance (open footprint)','garage',m+park*2600,0,garage_w,5500)
     if lawn: area('lawn','Garden', 'lawn',m+park*2600+garage_w,0,lawn_w,5000)
+    if pool: area('pool','Outdoor swimming pool allowance (5 x 3 m)','pool',m+park*2600+garage_w+lawn_w,1000,5000,3000)
     core=(3200 if stairs else 0)+(2000 if lift else 0)+(1000 if shaft else 0)
     hall=2000 if r.accessibility_priority else 1600
     cw=1500 if r.accessibility_priority else 1250
     gap=3000; core_gap=2400 if core else 0
     residential_w=bw-core-core_gap; unitw=(residential_w-gap*(r.units_per_floor-1))/r.units_per_floor; unitd=bd-hall
+    if compact_corner:
+        if not shared or r.units_per_floor!=1 or r.bedrooms_per_unit!=3 or not stairs or not lift or r.accessibility_priority:
+            raise PlanningError('Compact corner core currently supports one 3 BHK residence per floor with stair and lift allowances, not accessibility-certified design')
+        residential_w=bw; unitw=bw; core_gap=0
     if unitw<2*4500+cw or unitd<6500: raise PlanningError('Units are too narrow or shallow for the requested circulation and rooms; enlarge the plot or reduce homes per floor')
     levels=[]; units=[]
     # Retain the same rectangular suite modules; move the shared vertical core
@@ -149,13 +172,20 @@ def generate(r,variant):
             lo=min(centers)-max(cw/2,900); hi=max(centers)+max(cw/2,900)
             if core: lo=min(lo,corex0); hi=max(hi,corex0+core)
             foyer_x=max(x0,lo); foyer_w=min(x0+bw,hi)-foyer_x
+        if compact_corner:
+            foyer_x=x0; foyer_w=bw
         common=room(('Private floor lobby' if r.units_per_floor==1 else 'Common arrival lobby') if shared else 'Private stair lobby' if multi_home(r) and floor>0 else ('Entry foyer' if not core and foyer_w<bw else 'Entrance / common hall'),'circulation',foyer_x,y0,foyer_w,hall)
         if shared: common['common_area']=True
         if floor==0 or (not shared and not multi_home(r)): door(common,(foyer_x,y0),(foyer_x+foyer_w,y0),1200)
         corex=corex0 if shared else x0+residential_w+core_gap
+        if compact_corner:
+            corex=x0
         for enabled,name,kind,width in [(stairs,'Stair core','stairs',3200),(lift,'Lift core','lift',2000),(shaft,'Service shaft','shaft',1000)]:
             if enabled:
-                s=room(name,kind,corex,y0+hall,width,min(unitd,5500 if kind=='stairs' else 2400))
+                if compact_corner and kind=='shaft':
+                    s=room(name,kind,x0+3200,y0+hall+2400,1000,1500)
+                else:
+                    s=room(name,kind,corex,y0+hall,width,min(unitd,3900 if compact_corner and kind=='stairs' else 5500 if kind=='stairs' else 2400))
                 if shared: s['common_area']=True
                 if kind!='shaft': door(s,(corex,y0+hall),(corex+width,y0+hall),1000 if kind=='stairs' else 900)
                 corex+=width
@@ -168,14 +198,28 @@ def generate(r,variant):
             left,right=floor_program(r,floor,variant,u)
             ratio=[.5,.49,.51,.48,.52][variant%5]
             lw=(unitw-cw)*ratio; rw=unitw-cw-lw
+            if compact_corner:
+                # Keep stair/lift beside each other in a corner, not a full-depth strip.
+                lw=max(5200,lw); rw=unitw-cw-lw
+                left=[('Bedroom 2','bedroom'),('Bedroom 1','bedroom')]
+                right=[('Living & dining','living'),('Kitchen','kitchen'),('Powder room','powder'),('Bedroom 3','bedroom')]
+            left,right=add_amenities(r,floor,(left,right),compact_corner)
             if min(lw,rw)<4500: raise PlanningError('Need wider wings for 3 m bedrooms and 1.5 m private balconies')
             cx=ux+lw
-            depths=[compact_depths(items,unitd,variant) for items in (left,right)]
+            if compact_corner:
+                def allocate(items,available):
+                    mins=[5550 if k=='bedroom' else MIN_DEPTH[k] for _,k in items]
+                    prefs=[max(a,PREFERRED_DEPTH[k]+(variant%5)*50) for a,(_,k) in zip(mins,items)]
+                    if sum(mins)>available: raise PlanningError('Compact corner arrangement cannot fit all nominal room dimensions')
+                    t=min(1,(available-sum(mins))/max(1,sum(prefs)-sum(mins)))
+                    return [a+(b-a)*t for a,b in zip(mins,prefs)]
+                depths=[allocate(left,unitd-3900),allocate(right,unitd)]
+            else: depths=[compact_depths(items,unitd,variant) for items in (left,right)]
             # Stop the passage after the last entrance zone instead of the rear wall.
             # Keep enough length for every bedroom door and other room entrance.
             access_ends=[]
-            for items, ds in zip((left,right),depths):
-                off=0
+            for index,(items, ds) in enumerate(zip((left,right),depths)):
+                off=3900 if compact_corner and index==0 else 0
                 for (_,k),dd in zip(items,ds):
                     access_ends.append(off+(3800 if k=='bedroom' else min(dd,2200)))
                     off+=dd
@@ -184,12 +228,27 @@ def generate(r,variant):
             if shared: c['private_entry']=True
             door(c,(cx,uy),(cx+cw,uy),min(cw-200,1000))
             for side,items,sx,sw,ds in [('left',left,ux,lw,depths[0]),('right',right,cx+cw,rw,depths[1])]:
-                yy=uy
+                yy=uy+(3900 if compact_corner and side=='left' else 0)
                 edge=cx if side=='left' else cx+cw; outer=sx if side=='left' else sx+sw
                 for j,(name,kind) in enumerate(items):
                     dd=ds[j]
                     suffix='' if r.units_per_floor==1 else f' · {u+1}'
-                    if kind=='bedroom':
+                    if kind=='terrace_reserve':
+                        rr=room('Flex room below terrace'+suffix,'flex_space',sx,yy,sw,dd,uid)
+                        door(rr,(edge,yy),(edge,min(yy+dd,uy+passage_depth)),900)
+                        door(rr,(outer,yy),(outer,yy+dd),1500,'window')
+                    elif kind=='servant_suite':
+                        # Separate staff sleeping room, not counted as a BHK bedroom.
+                        bathw=1800; bathx=sx if side=='left' else sx+sw-bathw
+                        roomx=sx+bathw if side=='left' else sx
+                        staff=room('Servant room'+suffix,'servant_room',roomx,yy,sw-bathw,dd,uid); staff['amenity']='servant_suite'
+                        bath=room('Servant ensuite'+suffix,'bathroom',bathx,yy,bathw,dd,uid); bath['amenity']='servant_bath'
+                        door(staff,(edge,yy),(edge,min(yy+dd,uy+passage_depth)),900)
+                        wetedge=sx+bathw if side=='left' else sx+sw-bathw
+                        door(bath,(wetedge,yy),(wetedge,yy+dd),800,'sliding_door')
+                        furniture(staff,'Single bed','bed',roomx+150,yy+dd-2150,900,2000,650)
+                        furniture(bath,'WC','wc',bathx+100,yy+100,500,700,750)
+                    elif kind=='bedroom':
                         # A private wet/dress band separates successive sleeping rooms.
                         # The sleeping rectangle has its own facade balcony, never a corridor balcony.
                         band=2000; bwet=2200; balw=1500; bedy=yy+band; bedd=dd-band
@@ -236,9 +295,14 @@ def generate(r,variant):
                             furniture(rr,'WC','wc',rx+120,yy+dd-850,500,700,750)
                         else:
                             rr=room(name+suffix,kind,sx,yy,sw,dd,uid)
+                            if kind in ('office','puja','family_lounge','terrace'):
+                                rr['amenity']=next(k for k,v in AMENITIES.items() if v[1]==kind)
+                            if kind=='office': furniture(rr,'Desk','table',sx+150,yy+dd-850,1200,650,750)
+                            if kind=='puja': furniture(rr,'Puja cabinet','cabinet',sx+150,yy+150,900,450,1200)
+                            if kind=='family_lounge': furniture(rr,'Sofa','sofa',sx+150,yy+dd-1050,2100,850,850)
                             if kind=='kitchen': furniture(rr,'Kitchen counter','counter',sx+180,yy+180,2200,600,900)
                         door(rr,(edge,yy),(edge,min(yy+dd,uy+passage_depth)),900 if kind!='powder' else 800)
-                        if kind=='kitchen': door(rr,(outer,yy),(outer,yy+dd),min(1500,dd-300),'window')
+                        if kind in ('kitchen','office','family_lounge'): door(rr,(outer,yy),(outer,yy+dd),min(1500,dd-300),'window')
                     yy+=dd
         # Split every rectangle edge at all collinear vertices to create shared walls exactly once.
         edgegroups=defaultdict(list)
@@ -270,7 +334,7 @@ def generate(r,variant):
                 openings.append({'id':f'{lid}-a{len(openings)+1}','name':'Sliding glazed door' if kind=='glazed_door' else 'Sliding door' if kind=='sliding_door' else kind.title(), 'kind':'door' if kind in ('glazed_door','sliding_door') else kind,'glazed':kind=='glazed_door','sliding':kind in ('glazed_door','sliding_door'),'wall_id':w['id'],'width_mm':width,'height_mm':2100 if kind in ('door','glazed_door','sliding_door') else 1200,'offset_mm':round(offset,3),'sill_mm':0 if kind in ('door','glazed_door','sliding_door') else 900,'hinge':'start','swing':('left' if (poly(next(q for q in spaces if q['id']==sid)).centroid.x<fixed if v else poly(next(q for q in spaces if q['id']==sid)).centroid.y>fixed) else 'right'),'space_id':sid})
             elif kind in ('door','glazed_door','sliding_door'): raise PlanningError(f'Cannot fit door in {sid}')
         levels.append({'id':lid,'name':('Entry / entertaining' if floor==0 else 'Private residential' if floor==1 else 'Sky lounge / terrace') if multi_home(r) else ('Ground floor' if floor==0 else f'Floor {floor}'),'elevation_mm':floor*3200,'spaces':spaces,'walls':walls,'openings':openings,'objects':objects})
-    return {'schema_version':'standalone-1','suite_policy':'private-ensuite-balcony-v1','planning_profile':'shared-residential-v1' if shared else 'compact-v1','request':r.model_dump(),'buildings':[{'id':'main','name':'Main building','units':units,'plan':{'levels':levels}}],'site_areas':site,'feature_decisions':[{'name':k,'included':v,'reason':'Concept allowance included' if v else 'Not requested / auto omitted'} for k,v in [('stairs',stairs),('lift',lift),('shaft',shaft),('garage',garage),('lawn',lawn)]], 'design_notes':['Every bedroom has a dedicated ensuite, dressing area and private glazed-door balcony. Multi-level bedroom count is total per home. Stair and lift cores are spatial allowances, not engineered assemblies. Compact wings and shorter passages can leave unprogrammed recesses inside the site planning envelope; upper-level support and stacking need architectural/structural review.'], 'limitations':LIMITATIONS, **({'shared_residential_policy':'independent-units-v1'} if shared else {})}
+    return {'schema_version':'standalone-1','suite_policy':'private-ensuite-balcony-v1','planning_profile':'corner-core-concept-v1' if compact_corner else 'shared-residential-v1' if shared else 'compact-v1','request':r.model_dump(),'buildings':[{'id':'main','name':'Main building','units':units,'plan':{'levels':levels}}],'site_areas':site,'feature_decisions':[{'name':k,'included':v,'reason':'Concept allowance included' if v else 'Not requested / auto omitted'} for k,v in [('stairs',stairs),('lift',lift),('shaft',shaft),('garage',garage),('lawn',lawn),('swimming_pool',pool),*((k,any(s['kind']==('servant_room' if v[1]=='servant_suite' else v[1]) for l in levels for s in l['spaces'])) for k,v in AMENITIES.items())]], 'design_notes':(['Compact corner stair and lift footprints are nominal reservations only; stair runs, landings and clear widths must be designed and checked independently. No stilt parking or engineering approval implied.'] if compact_corner else [])+['Every bedroom has a dedicated ensuite, dressing area and private glazed-door balcony. Multi-level bedroom count is total per home. Stair and lift cores are spatial allowances, not engineered assemblies. Compact wings and shorter passages can leave unprogrammed recesses inside the site planning envelope; upper-level support and stacking need architectural/structural review.'], 'limitations':LIMITATIONS+(['Outdoor pool is a nominal 5 x 3 m site reservation; no pool engineering, fencing, drainage or excavation design.'] if pool else [])+(['Top-floor terrace and lower flex-room footprints are schematic; verify actual structural support and waterproofing.'] if r.private_terrace=='required' else []), **({'shared_residential_policy':'independent-units-v1'} if shared else {})}
 
 
 def audit(p):
@@ -387,9 +451,24 @@ def audit(p):
                             x,y=f['center']['x'],f['center']['y']; w,d=f['width_mm'],f['depth_mm']
                             obj=rotate(box(x-w/2,y-d/2,x+w/2,y+d/2),f['rotation_degrees'],origin=(x,y))
                             if obj.intersection(route).area>100: issue('BALCONY_ROUTE_BLOCKED',f'{bed["name"]}: furniture obstructs direct balcony route')
+            for staff in (s for s in rooms if s.get('amenity')=='servant_suite'):
+                baths=[s for s in rooms if s.get('amenity')=='servant_bath' and s.get('unit_id')==staff.get('unit_id')]
+                if len(baths)!=1 or connected[baths[0]['id']]!={staff['id']} or baths[0]['id'] in exterior: issue('SERVANT_ACCESS','Servant ensuite must open exclusively into the servant room')
             window_rooms={sid for a in l['openings'] if a['kind']=='window' or a.get('glazed') for sid in walls[a['wall_id']]['space_ids']}
             unlit=[s['name'] for s in rooms if s['kind'] in ('bedroom','living','kitchen') and s['id'] not in window_rooms]
             if unlit: issue('DAYLIGHT_REVIEW',f'{l["name"]}: review daylight/ventilation for '+', '.join(unlit),'warning')
+        if r.swimming_pool=='required' and sum(s['kind']=='pool' for s,g in site_shapes)!=1: issue('POOL_MISSING','Required outdoor pool allowance missing')
+        for f,l in enumerate(levels):
+            if r.property_type=='mixed_use' and f==0: continue
+            for key,(_,kind) in AMENITIES.items():
+                if getattr(r,key)!='required': continue
+                if key=='private_terrace' and f!=r.floors-1: continue
+                if multi_home(r) and key!='private_terrace' and f!=0: continue
+                for u in (u for u in b['units'] if u['level_id']==l['id'] and u['kind']=='residence'):
+                    own=[s for s in l['spaces'] if s.get('unit_id')==u['id']]
+                    actual='servant_room' if kind=='servant_suite' else kind
+                    if sum(s['kind']==actual for s in own)!=1: issue('AMENITY_MISSING',f'{l["name"]}: required {key} missing or duplicated')
+                    if key=='servant_suite' and sum(s.get('amenity')=='servant_bath' for s in own)!=1: issue('AMENITY_MISSING','Required servant ensuite missing')
         if p.get('suite_policy')=='private-ensuite-balcony-v1':
             for f,l in enumerate(levels):
                 expected=0 if r.property_type=='mixed_use' and f==0 else len(floor_beds(r,f))*r.units_per_floor
@@ -406,12 +485,16 @@ def audit(p):
     errors=sum(i['severity']=='error' for i in issues); return {'valid':errors==0,'errors':errors,'warnings':len(issues)-errors,'issues':issues}
 
 def alternatives(r):
-    order={'auto':[0,1,2,3,4,5,6,7,8,9],'linear':[0,4,8,12,16], 'opposed':[1,5,9,13,17], 'wing':[2,6,10,14,18], 'irregular':[3,7,11,15,19]}[r.layout_strategy]
+    order={'auto':[0,1,2,3,4,5,6,7,8,9],'linear':[0,4,8,12,16], 'opposed':[1,5,9,13,17], 'wing':[2,6,10,14,18], 'irregular':[3,7,11,15,19], 'corner_core':list(range(5))}[r.layout_strategy]
     out=[]; failures=[]; signatures=set(); attempts=0
-    for variant in order:
+    candidates=[(v,r.layout_strategy=='corner_core') for v in order]
+    if r.layout_strategy=='auto' and r.property_type in SHARED and r.units_per_floor==1 and r.bedrooms_per_unit==3:
+        candidates += [(v,True) for v in range(5)]
+    for variant,corner in candidates:
+        if corner and out and r.layout_strategy=='auto' and out[0]['project']['planning_profile']!='corner-core-concept-v1': break
         attempts+=1
         try:
-            p=generate(r,variant); report=audit(p)
+            p=generate(r,variant,compact_corner=corner); report=audit(p)
             if not report['valid']: raise PlanningError('; '.join(i['message'] for i in report['issues'] if i['severity']=='error'))
             signature=str([(s['name'],s['polygon']) for s in p['buildings'][0]['plan']['levels'][-1]['spaces']]);
             if signature in signatures: continue
@@ -420,7 +503,7 @@ def alternatives(r):
             total=max(1,privacy['bedrooms'])
             score=max(0,round(suite_quality_score(p)-5*report['warnings']-20*privacy['shared_bedroom_wall_pairs']/total-20*(1-privacy['bedrooms_with_modeled_windows']/total)))
             p['design_notes'].append(f"Privacy review: {privacy['shared_bedroom_wall_pairs']} shared bedroom-wall pairs; {privacy['bedrooms_with_modeled_windows']}/{privacy['bedrooms']} bedrooms have modeled windows.")
-            out.append({'project':p,'report':report,'strategy':['Linear','Opposed','Wing arrangement','Reversed wings'][variant%4],'score':score,'privacy_review':privacy})
+            out.append({'project':p,'report':report,'strategy':'Compact corner core (concept)' if corner else ['Linear','Opposed','Wing arrangement','Reversed wings'][variant%4],'score':score,'privacy_review':privacy})
         except PlanningError as exc: failures.append(str(exc))
     if not out: raise PlanningError(failures[0] if failures else 'No feasible alternative')
     out.sort(key=lambda a:(a['privacy_review']['shared_bedroom_wall_pairs'],-a['score']))
@@ -452,9 +535,9 @@ def render_svg(p,view='floor',level_id=None,building_id=None,style='technical'):
     if view=='site':
         parts.append(f'<rect x="0" y="0" width="{W}" height="{D}" fill="#f7f9f8" stroke="#536b70" stroke-width="70" stroke-dasharray="180 100"/>')
         for s in p['site_areas']:
-            parts.append(polygon(s,{'building':'#dbe8ec','lawn':'#cde4ce','parking':'#e8e9e8','garage':'#e7d9c5'}.get(s['kind'],'#eee'))); g=poly(s); parts.append(text(g.centroid.x,g.centroid.y,s['label']))
+            parts.append(polygon(s,{'building':'#dbe8ec','lawn':'#cde4ce','parking':'#e8e9e8','garage':'#e7d9c5','pool':'#a9dcea'}.get(s['kind'],'#eee'))); g=poly(s); parts.append(text(g.centroid.x,g.centroid.y,s['label']))
     else:
-        palette={'bedroom':'#eae0d5','living':'#dce9df','bathroom':'#dcebf3','kitchen':'#eee7d8','circulation':'#f1f4f5','stairs':'#e4e6e9','lift':'#e4e6e9','shaft':'#e4e6e9','commercial':'#dce9df','balcony':'#e1e9df','terrace':'#e1e9df','dressing':'#eee9df'}
+        palette={'bedroom':'#eae0d5','living':'#dce9df','bathroom':'#dcebf3','kitchen':'#eee7d8','circulation':'#f1f4f5','stairs':'#e4e6e9','lift':'#e4e6e9','shaft':'#e4e6e9','commercial':'#dce9df','balcony':'#e1e9df','terrace':'#e1e9df','dressing':'#eee9df','office':'#e4e9f2','puja':'#f5e9cc','family_lounge':'#dce9df','servant_room':'#eae0d5','flex_space':'#e8eaf0'}
         for s in l['spaces']:
             parts.append(polygon(s,palette.get(s['kind'],'#fff') if style=='presentation' else '#f9faf9',sw=15))
             if s['kind']=='stairs':
